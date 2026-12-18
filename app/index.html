@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0F5C5C" />
+    <title>Paadam Akka — Class 8 Study Buddy</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/icons/icon.svg" alt="Paadam Akka logo" />
+          <div>
+            <h1 class="brand-title">Paadam Akka</h1>
+            <p class="brand-sub" id="bookSubtitle">Collins Science Now 8 (2026)</p>
+          </div>
+        </div>
+        <span class="status-pill demo" id="statusPill">Checking...</span>
+      </header>
+
+      <div class="banner hidden" id="demoBanner">
+        <strong>Demo Mode:</strong> Live Gemini key innum set pannala, aana ella button-um try panni Delta Tanglish style paarkalaam!
+      </div>
+
+      <!-- Subject Selector -->
+      <div class="subject-strip" role="tablist" aria-label="Subjects">
+        <button class="subj-pill active" data-subject="science" role="tab">Science</button>
+        <button class="subj-pill" data-subject="english" role="tab">English</button>
+        <button class="subj-pill" data-subject="tamil" role="tab">Tamil</button>
+        <button class="subj-pill" data-subject="maths" role="tab">Maths</button>
+        <button class="subj-pill" data-subject="social" role="tab">Social</button>
+      </div>
+
+      <!-- Active Chapter Bar -->
+      <div class="chapter-bar">
+        <label for="chapterSelect">Chapter</label>
+        <select id="chapterSelect" aria-label="Active chapter"></select>
+        <span class="chapter-badge hidden" id="attachedPdfBadge">PDF Saved</span>
+      </div>
+
+      <div class="loader-box hidden" id="loadingBox">
+        <div class="spinner" aria-hidden="true"></div>
+        <span id="loadingText">Akka yosichittu irukkaanga ma...</span>
+      </div>
+
+      <!-- TAB 1: DOUBT -->
+      <section class="tab-panel active" id="tab-doubt">
+        <div class="card">
+          <h2 class="card-title">Doubt kelu ma</h2>
+          <p class="card-sub">Oru point puriyala na type pannu, pesi kelu, illa book page photo eduthu anuppu.</p>
+
+          <div class="chip-row" id="doubtStyleRow">
+            <button class="chip active" data-style="explain">Explain gently</button>
+            <button class="chip" data-style="example">Daily-life example</button>
+            <button class="chip" data-style="easy">Romba simple-aa</button>
+            <button class="chip" data-style="summary">Quick revision</button>
+          </div>
+
+          <div class="field">
+            <textarea id="doubtInput" placeholder="Example: Friction na enna ma? Cycle example vachu sollu..."></textarea>
+          </div>
+
+          <div class="preview-strip hidden" id="doubtPreview"></div>
+
+          <div class="row-wrap">
+            <label class="btn btn-soft btn-sm">
+              Snap Page
+              <input type="file" id="doubtPhotoInput" accept="image/*" capture="environment" multiple class="hidden" />
+            </label>
+            <label class="btn btn-soft btn-sm">
+              Gallery
+              <input type="file" id="doubtGalleryInput" accept="image/*" multiple class="hidden" />
+            </label>
+            <button class="btn btn-soft btn-sm" id="doubtMicBtn" type="button">Speak</button>
+            <button class="btn btn-primary" id="doubtSendBtn" type="button" style="margin-left:auto">Ask Akka</button>
+          </div>
+        </div>
+
+        <div class="response-list" id="doubtFeed"></div>
+      </section>
+
+      <!-- TAB 2: ANSWER CHECK -->
+      <section class="tab-panel" id="tab-check">
+        <div class="card">
+          <h2 class="card-title">Answer Check pannalaamaa?</h2>
+          <p class="card-sub">Un notebook answer photo eduthu anuppu illa type pannu — right points & missing exam words solren.</p>
+
+          <div class="row-2 field">
+            <div>
+              <label class="field-label" for="checkMarks">Marks</label>
+              <select id="checkMarks" class="input-select">
+                <option value="2">2 Marks</option>
+                <option value="3" selected>3 Marks</option>
+                <option value="5">5 Marks</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="checkQuestion">Question (optional)</label>
+              <input type="text" id="checkQuestion" placeholder="e.g. Define friction." />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="checkAnswerInput">Your Answer (or snap notebook below)</label>
+            <textarea id="checkAnswerInput" placeholder="Type un answer here, illa Speak button press pannu..."></textarea>
+          </div>
+
+          <div class="preview-strip hidden" id="checkPreview"></div>
+
+          <div class="row-wrap">
+            <label class="btn btn-soft btn-sm">
+              Snap Notebook
+              <input type="file" id="checkPhotoInput" accept="image/*" capture="environment" multiple class="hidden" />
+            </label>
+            <label class="btn btn-soft btn-sm">
+              Gallery
+              <input type="file" id="checkGalleryInput" accept="image/*" multiple class="hidden" />
+            </label>
+            <button class="btn btn-soft btn-sm" id="checkMicBtn" type="button">Speak</button>
+            <button class="btn btn-primary" id="checkSendBtn" type="button" style="margin-left:auto">Check Answer</button>
+          </div>
+        </div>
+
+        <div id="checkResultBox"></div>
+      </section>
+
+      <!-- TAB 3: DICTATION -->
+      <section class="tab-panel" id="tab-dictate">
+        <div class="card">
+          <h2 class="card-title">Dictation Practice</h2>
+          <p class="card-sub">Akka words solluvaanga — notebook-la ezhudhi mudichadhum photo eduthu check pannikkalaam!</p>
+
+          <div class="row-2 field">
+            <div>
+              <label class="field-label" for="dictCount">How many?</label>
+              <select id="dictCount" class="input-select">
+                <option value="5" selected>5 items</option>
+                <option value="8">8 items</option>
+                <option value="10">10 items</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="dictType">Type</label>
+              <select id="dictType" class="input-select">
+                <option value="words" selected>Spelling Words</option>
+                <option value="sentences">Short Sentences</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="dictCustomInput">Custom words (optional, comma separated — parent can paste!)</label>
+            <input type="text" id="dictCustomInput" placeholder="e.g. friction, lubrication, inertia, rough, balance" />
+          </div>
+
+          <div class="row-wrap">
+            <button class="btn btn-soft btn-sm" id="dictUseCustomBtn" type="button">Use My Words</button>
+            <button class="btn btn-primary" id="dictGenerateBtn" type="button" style="margin-left:auto">Get Words from Lesson</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="dictPracticeCard">
+          <div class="row-wrap" style="justify-content:space-between;margin-bottom:8px">
+            <h3 class="card-title" style="margin:0">Ready ma! Listen &amp; Write</h3>
+            <button class="btn btn-amber btn-sm" id="dictToggleRevealBtn" type="button">Show Words</button>
+          </div>
+          <p class="muted" id="dictIntroText" style="margin-top:0"></p>
+          <div id="dictWordList"></div>
+
+          <div class="divider"></div>
+          <label class="field-label">Check what you wrote</label>
+          <textarea id="dictWrittenInput" placeholder="Notebook photo edukkalaam, illa words inga type pannalaam (comma/newline separated)." style="min-height:64px"></textarea>
+          <div class="preview-strip hidden" id="dictPreview"></div>
+          <div class="row-wrap" style="margin-top:8px">
+            <label class="btn btn-soft btn-sm">
+              Snap Written Sheet
+              <input type="file" id="dictPhotoInput" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <button class="btn btn-primary" id="dictCheckBtn" type="button" style="margin-left:auto">Check Spelling</button>
+          </div>
+        </div>
+
+        <div id="dictResultBox"></div>
+      </section>
+
+      <!-- TAB 4: QUIZ & FLASHCARDS -->
+      <section class="tab-panel" id="tab-quiz">
+        <div class="card">
+          <h2 class="card-title">Quick Quiz &amp; Flashcards</h2>
+          <p class="card-sub">5 chinna MCQs + 4 flip flashcards — Remembering, Understanding, Applying level-la!</p>
+          <div class="field">
+            <label class="field-label" for="quizTopicInput">Topic focus (optional)</label>
+            <input type="text" id="quizTopicInput" placeholder="Optional, e.g. Pressure" />
+          </div>
+          <button class="btn btn-primary btn-full" id="quizGenerateBtn" type="button">Start 5-Question Quiz</button>
+        </div>
+
+        <div id="quizBox"></div>
+        <div id="flashcardBox"></div>
+      </section>
+
+      <!-- TAB 5: BOOKS & PARENT -->
+      <section class="tab-panel" id="tab-books">
+        <div class="card">
+          <h2 class="card-title">My Textbook Library</h2>
+          <p class="card-sub">Saved privately on this phone only (IndexedDB). Upload chapter PDFs or snap 1 Contents page photo.</p>
+
+          <div class="field">
+            <label class="field-label" for="bookNameInput">Exact textbook name (for Maths / Social etc.)</label>
+            <div class="row-wrap">
+              <input type="text" id="bookNameInput" placeholder="e.g. Collins Maths Now 8" style="flex:1" />
+              <button class="btn btn-soft btn-sm" id="saveBookNameBtn" type="button">Save Name</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <label class="field-label">Step 1: Snap Table of Contents (auto-fills chapters!)</label>
+          <div class="row-wrap" style="margin-bottom:12px">
+            <label class="btn btn-amber btn-sm">
+              Snap Contents Page
+              <input type="file" id="contentsPhotoInput" accept="image/*,application/pdf" class="hidden" />
+            </label>
+            <span class="muted" id="contentsHint">Or add a chapter name below</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="manualChapterInput">Add Chapter Manually</label>
+            <div class="row-wrap">
+              <input type="text" id="manualChapterInput" placeholder="e.g. Ch 4 - Friction" style="flex:1" />
+              <button class="btn btn-soft btn-sm" id="addChapterBtn" type="button">Add</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <label class="field-label">Step 2: Attach Chapter PDF / Scan (under 10 MB)</label>
+          <div class="row-wrap">
+            <label class="btn btn-primary btn-sm">
+              Upload Chapter PDF
+              <input type="file" id="chapterPdfInput" accept="application/pdf,image/*" class="hidden" />
+            </label>
+            <span class="muted">Attaches to selected subject &amp; chapter</span>
+          </div>
+
+          <div id="savedFilesList" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" id="apiSettingsCard">
+          <div class="row-wrap" style="justify-content:space-between;margin-bottom:4px">
+            <h2 class="card-title" style="margin:0">AI Provider &amp; API Key</h2>
+            <span class="status-pill demo" id="apiCardBadge">Demo Mode</span>
+          </div>
+          <p class="card-sub">Switch between Gemini, OpenRouter, OpenAI, Groq, Claude, or any custom endpoint right here.</p>
+
+          <div class="field">
+            <label class="field-label" for="apiProviderSelect">Provider</label>
+            <select id="apiProviderSelect" class="input-select">
+              <option value="gemini">Gemini API (Google AI Studio)</option>
+              <option value="openrouter">OpenRouter (Free &amp; Paid Models)</option>
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="groq">Groq (Fast Free Tier)</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="custom">Custom (OpenAI-Compatible URL)</option>
+            </select>
+            <div class="muted" id="apiProviderHint" style="margin-top:4px"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="apiModelInput">Model ID</label>
+            <input type="text" id="apiModelInput" placeholder="e.g. gemini-3.8-flash" autocomplete="off" />
+            <div class="chip-row" id="geminiModelChips" style="margin:6px 0 0">
+              <button class="chip" type="button" data-model-pick="gemini-3.5-flash-lite">Fastest: 3.5-flash-lite</button>
+              <button class="chip" type="button" data-model-pick="gemini-3.8-flash">3.8-flash</button>
+              <button class="chip" type="button" data-model-pick="gemini-4-hydrogen">4-hydrogen</button>
+            </div>
+          </div>
+
+          <div class="field hidden" id="apiBaseUrlField">
+            <label class="field-label" for="apiBaseUrlInput">HTTPS Base URL (OpenAI-compatible)</label>
+            <input type="text" id="apiBaseUrlInput" placeholder="https://api.example.com/v1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="apiKeyInput">API Key (saved privately on this device only)</label>
+            <div class="row-wrap" style="flex-wrap:nowrap">
+              <input type="password" id="apiKeyInput" placeholder="Paste API key (blank = use Worker secret)" autocomplete="off" style="flex:1;min-width:0" />
+              <button class="btn btn-soft btn-sm" id="toggleApiKeyBtn" type="button">Show</button>
+            </div>
+          </div>
+
+          <div class="row-wrap">
+            <button class="btn btn-primary btn-sm" id="saveApiBtn" type="button">Save &amp; Activate</button>
+            <button class="btn btn-amber btn-sm" id="testApiBtn" type="button">Test Key</button>
+            <button class="btn btn-danger btn-sm" id="clearApiBtn" type="button">Clear Key</button>
+          </div>
+          <p class="muted" id="apiTestResult" style="margin:8px 0 0"></p>
+          <p class="muted" style="margin:6px 0 0">Stored only in this browser (never logged or exported). For your daughter's permanent phone setup, Cloudflare Worker secrets are safer.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Parent &amp; Settings</h2>
+          <p class="card-sub">Everything stays private on this device. Adjust Family PIN or review recent study activity.</p>
+
+          <div class="row-2 field">
+            <div>
+              <label class="field-label" for="familyPinInput">Family PIN (if set on server)</label>
+              <input type="password" id="familyPinInput" placeholder="Optional PIN" inputmode="numeric" />
+            </div>
+            <div>
+              <label class="field-label" for="speechRateInput">Voice Speed</label>
+              <select id="speechRateInput" class="input-select">
+                <option value="0.8">Slow &amp; Clear (0.8x)</option>
+                <option value="0.92" selected>Gentle (0.92x)</option>
+                <option value="1.05">Normal (1.05x)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-wrap">
+            <button class="btn btn-primary btn-sm" id="saveSettingsBtn" type="button">Save Settings</button>
+            <button class="btn btn-soft btn-sm" id="testVoiceBtn" type="button">Test Tamil Voice</button>
+            <button class="btn btn-soft btn-sm" id="exportLogBtn" type="button">Export Log</button>
+            <button class="btn btn-danger btn-sm" id="clearLogBtn" type="button">Clear Log</button>
+          </div>
+
+          <div class="divider"></div>
+          <h3 class="card-title" style="font-size:0.9rem">Recent Activity</h3>
+          <div id="parentLogList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="doubt" type="button">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>
+        <span>Doubt</span>
+      </button>
+      <button class="nav-btn" data-tab="check" type="button">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Check</span>
+      </button>
+      <button class="nav-btn" data-tab="dictate" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>Dictate</span>
+      </button>
+      <button class="nav-btn" data-tab="quiz" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6"/><path d="M9 13h6"/><path d="M9 17h3"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button class="nav-btn" data-tab="books" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Books</span>
+      </button>
+    </nav>
+
+    <div class="toast hidden" id="toast"></div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

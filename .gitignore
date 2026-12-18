@@ -1,0 +1,33 @@
+# Secrets & local environment
+.env
+.env.*
+.dev.vars
+!.dev.vars.example
+*credentials*.json
+client_secret*.json
+service-account*.json
+*.pem
+*.key
+cookies*
+*.log
+
+# Node / Wrangler build artifacts
+node_modules/
+.wrangler/
+dist/
+worker-configuration.d.ts
+
+# Private / copyrighted textbooks & student scans (never commit or push!)
+books/**/*.pdf
+books/**/*.PDF
+books/**/*.jpg
+books/**/*.jpeg
+books/**/*.png
+books/**/*.webp
+books/**/*.heic
+books/**/*.zip
+books/**/*.docx
+
+# OS junk
+.DS_Store
+Thumbs.db
